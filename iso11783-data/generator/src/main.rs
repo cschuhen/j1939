@@ -2,6 +2,7 @@ mod codegen;
 mod data;
 mod excel;
 mod parsers;
+mod signals_codegen;
 use parsers::{
     isobus_params_parser, name_parsers, name_parsers_ig, pgn_parser, task_controller_ddi,
 };
@@ -250,14 +251,50 @@ fn get_today() -> String {
 }
 
 fn main() {
+    let raw_args: Vec<String> = std::env::args().skip(1).collect();
     let cli = parse_args();
 
     match cli.command.as_str() {
         "generate" => cmd_generate(&cli),
         "info" => cmd_info(&cli),
+        "generate-signals" => {
+            let check_only = raw_args.iter().any(|a| a == "--check");
+            let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+            let crate_root = manifest_dir.parent().unwrap_or(&manifest_dir);
+            if let Err(e) = signals_codegen::generate_signals(crate_root, check_only) {
+                eprintln!("ERROR: {e}");
+                std::process::exit(1);
+            }
+        }
+        "import-canboat" => {
+            if raw_args.len() < 3 {
+                eprintln!("Usage: generator import-canboat <canboat.json> <output.yaml> [--pgns 127488,127489]");
+                std::process::exit(1);
+            }
+            let input = PathBuf::from(&raw_args[1]);
+            let output = PathBuf::from(&raw_args[2]);
+            let mut filter: Option<HashSet<u32>> = None;
+            let mut idx = 3;
+            while idx < raw_args.len() {
+                if raw_args[idx] == "--pgns" && idx + 1 < raw_args.len() {
+                    let set: HashSet<u32> = raw_args[idx + 1]
+                        .split(',')
+                        .filter_map(|s| s.trim().parse::<u32>().ok())
+                        .collect();
+                    filter = Some(set);
+                    idx += 2;
+                } else {
+                    idx += 1;
+                }
+            }
+            if let Err(e) = signals_codegen::import_canboat(&input, &output, filter.as_ref()) {
+                eprintln!("ERROR: {e}");
+                std::process::exit(1);
+            }
+        }
         _ => {
             eprintln!("Unknown command: {}", cli.command);
-            eprintln!("Usage: generator [generate|info] [--module pgn|isobus_params|task_controller_ddi] [--pgn-file PATH] [--params-file PATH] [--ddi-file PATH]");
+            eprintln!("Usage: generator [generate|info|generate-signals [--check]|import-canboat <json> <yaml>]");
             std::process::exit(1);
         }
     }

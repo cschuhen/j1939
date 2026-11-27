@@ -16,6 +16,9 @@ mod task_controller_ddi;
 #[path = "constants/name/mod.rs"]
 mod name;
 
+#[cfg(feature = "decode")]
+pub mod decode;
+
 // Strings modules (lookup tables and functions)
 #[cfg(feature = "pgn")]
 #[path = "strings/pgn.rs"]

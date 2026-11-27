@@ -1,0 +1,341 @@
+# Non-destructive overlay binding decoded PGN fields and DDIs to
+# semantic `units::CategoryId`s, short UI labels, and feature groups.
+
+pgn_fields:
+  "127488.engine_speed":
+    signal_id: EngineRpm
+    label: "Engine RPM"
+    category: rotational_speed
+    decimals: 0
+    group: n2k_engine
+  "127488.boost_pressure":
+    signal_id: BoostPressure
+    label: "Boost"
+    category: pressure
+    decimals: 1
+    group: n2k_engine
+  "127488.trim":
+    signal_id: EngineTrim
+    label: "Trim"
+    category: percentage
+    decimals: 0
+    group: n2k_engine
+
+  "127489.oil_pressure":
+    signal_id: OilPressure
+    label: "Oil Press"
+    category: pressure
+    decimals: 0
+    group: n2k_engine
+  "127489.oil_temp":
+    signal_id: OilTemp
+    label: "Oil Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_engine
+  "127489.engine_temp":
+    signal_id: EngineTemp
+    label: "Coolant"
+    category: temperature
+    decimals: 1
+    group: n2k_engine
+  "127489.alternator_voltage":
+    signal_id: AlternatorVoltage
+    label: "Alt Volts"
+    category: voltage
+    decimals: 2
+    group: n2k_engine
+  "127489.fuel_rate":
+    signal_id: FuelRate
+    label: "Fuel Flow"
+    category: volume_rate
+    decimals: 1
+    group: n2k_engine
+  "127489.engine_hours":
+    signal_id: EngineHours
+    label: "Eng Hours"
+    category: time_hours
+    decimals: 1
+    group: n2k_engine
+  "127489.coolant_pressure":
+    signal_id: CoolantPressure
+    label: "Cool Press"
+    category: pressure
+    decimals: 0
+    group: n2k_engine
+  "127489.fuel_pressure":
+    signal_id: FuelPressure
+    label: "Fuel Press"
+    category: pressure
+    decimals: 0
+    group: n2k_engine
+  "127489.discrete_status_1":
+    signal_id: EngineStatus1
+    label: "Eng Stat 1"
+    decimals: 0
+    group: n2k_engine
+  "127489.discrete_status_2":
+    signal_id: EngineStatus2
+    label: "Eng Stat 2"
+    decimals: 0
+    group: n2k_engine
+  "127489.engine_load":
+    signal_id: EngineLoad
+    label: "Eng Load"
+    category: percentage
+    decimals: 0
+    group: n2k_engine
+  "127489.engine_torque":
+    signal_id: EngineTorque
+    label: "Torque"
+    category: percentage
+    decimals: 0
+    group: n2k_engine
+
+  "127505.fluid_type":
+    signal_id: FluidType
+    label: "Fluid Type"
+    decimals: 0
+    group: n2k_engine
+  "127505.level":
+    signal_id: FluidLevel
+    label: "Fuel Level"
+    category: percentage
+    decimals: 0
+    group: n2k_engine
+  "127505.capacity":
+    signal_id: TankCapacity
+    label: "Tank Cap"
+    category: volume
+    decimals: 0
+    group: n2k_engine
+
+  "127508.voltage":
+    signal_id: N2kBatteryVoltage
+    label: "Batt Volts"
+    category: voltage
+    decimals: 2
+    group: n2k_engine
+  "127508.current":
+    signal_id: N2kBatteryCurrent
+    label: "Batt Amps"
+    category: current
+    decimals: 1
+    group: n2k_engine
+  "127508.temperature":
+    signal_id: N2kBatteryTemp
+    label: "Batt Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_engine
+
+  "128259.speed_water":
+    signal_id: SpeedWater
+    label: "STW"
+    category: speed_vessel
+    decimals: 1
+    group: n2k_nav
+  "128259.speed_ground":
+    signal_id: SpeedGround128259
+    label: "SOG (Spd)"
+    category: speed_vessel
+    decimals: 1
+    group: n2k_nav
+
+  "128267.depth":
+    signal_id: WaterDepth
+    label: "Depth"
+    category: depth
+    decimals: 1
+    group: n2k_nav
+  "128267.offset":
+    signal_id: DepthOffset
+    label: "Depth Off"
+    category: depth
+    decimals: 2
+    group: n2k_nav
+
+  "129025.latitude":
+    signal_id: LatitudeRapid
+    label: "Lat"
+    category: angle
+    decimals: 5
+    group: n2k_nav
+  "129025.longitude":
+    signal_id: LongitudeRapid
+    label: "Lon"
+    category: angle
+    decimals: 5
+    group: n2k_nav
+
+  "129026.cog_ref":
+    signal_id: CogReference
+    label: "COG Ref"
+    decimals: 0
+    group: n2k_nav
+  "129026.cog":
+    signal_id: Cog
+    label: "COG"
+    category: angle
+    decimals: 0
+    group: n2k_nav
+  "129026.sog":
+    signal_id: Sog
+    label: "SOG"
+    category: speed_vessel
+    decimals: 1
+    group: n2k_nav
+
+  "129029.days_since_1970":
+    signal_id: GnssDays
+    label: "GNSS Days"
+    decimals: 0
+    group: n2k_nav
+  "129029.seconds_since_midnight":
+    signal_id: GnssUtcSeconds
+    label: "UTC Sec"
+    category: duration
+    decimals: 0
+    group: n2k_nav
+  "129029.latitude":
+    signal_id: GnssLatitude
+    label: "GNSS Lat"
+    category: angle
+    decimals: 6
+    group: n2k_nav
+  "129029.longitude":
+    signal_id: GnssLongitude
+    label: "GNSS Lon"
+    category: angle
+    decimals: 6
+    group: n2k_nav
+  "129029.altitude":
+    signal_id: GnssAltitude
+    label: "Altitude"
+    category: distance
+    decimals: 1
+    group: n2k_nav
+  "129029.gnss_type":
+    signal_id: GnssType
+    label: "GNSS Type"
+    decimals: 0
+    group: n2k_nav
+  "129029.method":
+    signal_id: GnssMethod
+    label: "Fix Method"
+    decimals: 0
+    group: n2k_nav
+  "129029.satellites":
+    signal_id: GnssSatellites
+    label: "Sats"
+    decimals: 0
+    group: n2k_nav
+
+  "130310.water_temp":
+    signal_id: WaterTemp
+    label: "Water Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_env
+  "130310.outside_air_temp":
+    signal_id: OutsideAirTemp
+    label: "Air Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_env
+  "130310.atmospheric_pressure":
+    signal_id: BaroPressure130310
+    label: "Baro"
+    category: pressure_barometric
+    decimals: 1
+    group: n2k_env
+
+  "130311.temp_source":
+    signal_id: EnvTempSource
+    label: "Temp Src"
+    decimals: 0
+    group: n2k_env
+  "130311.humidity_source":
+    signal_id: EnvHumiditySource
+    label: "Hum Src"
+    decimals: 0
+    group: n2k_env
+  "130311.temperature":
+    signal_id: EnvTemp
+    label: "Env Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_env
+  "130311.humidity":
+    signal_id: EnvHumidity
+    label: "Humidity"
+    category: percentage
+    decimals: 0
+    group: n2k_env
+  "130311.atmospheric_pressure":
+    signal_id: BaroPressure130311
+    label: "Baro"
+    category: pressure_barometric
+    decimals: 1
+    group: n2k_env
+
+  "130312.source":
+    signal_id: TempSource
+    label: "Temp Src"
+    decimals: 0
+    group: n2k_env
+  "130312.actual_temp":
+    signal_id: ActualTemp
+    label: "Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_env
+  "130312.set_temp":
+    signal_id: SetTemp
+    label: "Set Temp"
+    category: temperature
+    decimals: 1
+    group: n2k_env
+
+ddis:
+  "0xE000":
+    signal_id: CanotTotalCharge
+    label: "Charge"
+    category: charge
+    decimals: 2
+    group: canot_battery
+  "0xE001":
+    signal_id: CanotCurrent
+    label: "Current"
+    category: current
+    decimals: 2
+    group: canot_battery
+  "0xE002":
+    signal_id: CanotVoltage
+    label: "Voltage"
+    category: voltage
+    decimals: 2
+    group: canot_battery
+  "0xE003":
+    signal_id: CanotShuntResistance
+    label: "Shunt R"
+    decimals: 3
+    group: canot_battery
+  "0xE010":
+    signal_id: CanotTemperature
+    label: "Temp"
+    category: temperature
+    decimals: 1
+    group: canot_battery
+  "0xE011":
+    signal_id: CanotHumidity
+    label: "Humidity"
+    category: percentage
+    decimals: 1
+    group: canot_battery
+  "0xE012":
+    signal_id: CanotPressure
+    label: "Pressure"
+    category: pressure_barometric
+    decimals: 1
+    group: canot_battery

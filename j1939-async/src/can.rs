@@ -23,7 +23,7 @@ pub fn new_id(
     id |= source as u32;
     id |= ((priority & 0x7) as u32) << 26;
     let pgn = pgn & 0x3FFFF;
-    match pgn >= 0xF000 {
+    match ((pgn >> 8) & 0xFF) >= 0xF0 {
         true => id |= pgn << 8,
         false => {
             if pgn & 0xFF != 0 {
@@ -48,7 +48,7 @@ pub fn new_id_unchecked(
     id |= source as u32;
     id |= ((priority & 0x7) as u32) << 26;
     let pgn = _pgn & 0x3FFFF;
-    match pgn >= 0xF000 {
+    match ((pgn >> 8) & 0xFF) >= 0xF0 {
         true => id |= pgn << 8,
         false => id |= ((pgn & 0x3FF00) | (destination as u32)) << 8,
     }
@@ -142,7 +142,7 @@ pub trait MutableId: Id {
         id |= source as u32;
         id |= ((priority & 0x7) as u32) << 26;
         let pgn = pgn & 0x3FFFF;
-        match pgn >= 0xF000 {
+        match ((pgn >> 8) & 0xFF) >= 0xF0 {
             true => id |= pgn << 8,
             false => {
                 if pgn & 0xFF != 0 {
@@ -161,7 +161,7 @@ pub trait MutableId: Id {
         id |= source as u32;
         id |= ((priority & 0x7) as u32) << 26;
         let pgn = _pgn & 0x3FFFF;
-        match pgn >= 0xF000 {
+        match ((pgn >> 8) & 0xFF) >= 0xF0 {
             true => id |= pgn << 8,
             false => id |= ((pgn & 0x3FF00) | (destination as u32)) << 8,
         }
@@ -191,7 +191,7 @@ impl IdImpl {
         id |= source as u32;
         id |= ((priority & 0x7) as u32) << 26;
         let pgn = pgn & 0x3FFFF;
-        match pgn >= 0xF000 {
+        match ((pgn >> 8) & 0xFF) >= 0xF0 {
             true => id |= pgn << 8,
             false => {
                 if pgn & 0xFF != 0 {
@@ -213,7 +213,7 @@ impl IdImpl {
         id |= source as u32;
         id |= ((priority & 0x7) as u32) << 26;
         let pgn = _pgn & 0x3FFFF;
-        match pgn >= 0xF000 {
+        match ((pgn >> 8) & 0xFF) >= 0xF0 {
             true => id |= pgn << 8,
             false => id |= ((pgn & 0x3FF00) | (destination as u32)) << 8,
         }
@@ -258,6 +258,25 @@ mod id_tests {
         assert_eq!(id2.source(), 154);
         assert_eq!(id2.destination(), 0x55);
         assert_eq!(id2.priority(), 6);
+
+        // Data Page = 1 PDU1 PGN (e.g. 0x1EA00) must encode destination in PS
+        let n2k_req = crate::can::new_id(0x1EA00, 0x12, 0x45, 6).unwrap();
+        assert_eq!(n2k_req.pgn(), 0x1EA00);
+        assert_eq!(n2k_req.unicast_pgn(), true);
+        assert_eq!(n2k_req.destination(), 0x45);
+        assert_eq!(n2k_req.source(), 0x12);
+
+        // Data Page = 1 PDU2 NMEA2000 PGN (e.g. 127488 = 0x1F200, 127489 = 0x1F201)
+        let n2k_eng = crate::can::new_id(127489, 0x05, 0xFF, 2).unwrap();
+        assert_eq!(n2k_eng.pgn(), 127489);
+        assert_eq!(n2k_eng.broadcast_pgn(), true);
+        assert_eq!(n2k_eng.destination(), 0xFF);
+        assert_eq!(n2k_eng.source(), 0x05);
+        assert_eq!(n2k_eng.priority(), 2);
+
+        let impl_req = crate::can::IdImpl::new_id(0x1EA00, 0x12, 0x45, 6).unwrap();
+        assert_eq!(impl_req.pgn(), 0x1EA00);
+        assert_eq!(impl_req.destination(), 0x45);
     }
 }
 

@@ -1,0 +1,420 @@
+pgns:
+  - pgn: 127488
+    name: "Engine Parameters, Rapid Update"
+    protocol: nmea2000
+    fast_packet: false
+    instance_field: engine_instance
+    fields:
+      - id: engine_instance
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: engine_speed
+        start_bit: 8
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.004166666666666667   # 0.25 rpm -> Hz (s^-1)
+      - id: boost_pressure
+        start_bit: 24
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 100.0                  # hPa -> Pa
+      - id: trim
+        start_bit: 40
+        bit_len: 8
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.01                   # 1 % -> ratio
+
+  - pgn: 127489
+    name: "Engine Parameters, Dynamic"
+    protocol: nmea2000
+    fast_packet: true
+    instance_field: engine_instance
+    fields:
+      - id: engine_instance
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: oil_pressure
+        start_bit: 8
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 100.0                  # 100 Pa
+      - id: oil_temp
+        start_bit: 24
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.1                    # 0.1 K
+      - id: engine_temp
+        start_bit: 40
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+      - id: alternator_voltage
+        start_bit: 56
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.01                   # 0.01 V
+      - id: fuel_rate
+        start_bit: 72
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 2.777777777777778e-8   # 0.1 L/h -> m^3/s
+      - id: engine_hours
+        start_bit: 88
+        bit_len: 32
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 1.0                    # s
+      - id: coolant_pressure
+        start_bit: 120
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 100.0                  # 100 Pa
+      - id: fuel_pressure
+        start_bit: 136
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 1000.0                 # 1 kPa -> Pa
+      - id: discrete_status_1
+        start_bit: 160
+        bit_len: 16
+        encoding: bitflags
+        sentinel: none
+      - id: discrete_status_2
+        start_bit: 176
+        bit_len: 16
+        encoding: bitflags
+        sentinel: none
+      - id: engine_load
+        start_bit: 192
+        bit_len: 8
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.01                   # 1 % -> ratio
+      - id: engine_torque
+        start_bit: 200
+        bit_len: 8
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.01                   # 1 % -> ratio
+
+  - pgn: 127505
+    name: "Fluid Level"
+    protocol: nmea2000
+    fast_packet: false
+    instance_field: instance
+    fields:
+      - id: instance
+        start_bit: 0
+        bit_len: 4
+        encoding: unsigned
+        sentinel: none
+      - id: fluid_type
+        start_bit: 4
+        bit_len: 4
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: level
+        start_bit: 8
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 4.0e-5                 # 0.004 % -> ratio
+      - id: capacity
+        start_bit: 24
+        bit_len: 32
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 1.0e-4                 # 0.1 L -> m^3
+
+  - pgn: 127508
+    name: "Battery Status"
+    protocol: nmea2000
+    fast_packet: false
+    instance_field: instance
+    fields:
+      - id: instance
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: voltage
+        start_bit: 8
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.01                   # 0.01 V
+      - id: current
+        start_bit: 24
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.1                    # 0.1 A
+      - id: temperature
+        start_bit: 40
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+
+  - pgn: 128259
+    name: "Speed, Water Referenced"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: speed_water
+        start_bit: 8
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 m/s
+      - id: speed_ground
+        start_bit: 24
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 m/s
+
+  - pgn: 128267
+    name: "Water Depth"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: depth
+        start_bit: 8
+        bit_len: 32
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 m
+      - id: offset
+        start_bit: 40
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 0.001                  # 0.001 m
+
+  - pgn: 129025
+    name: "Position, Rapid Update"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: latitude
+        start_bit: 0
+        bit_len: 32
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 1.7453292519943295e-9  # 1e-7 deg -> rad
+      - id: longitude
+        start_bit: 32
+        bit_len: 32
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 1.7453292519943295e-9  # 1e-7 deg -> rad
+
+  - pgn: 129026
+    name: "COG & SOG, Rapid Update"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: cog_ref
+        start_bit: 8
+        bit_len: 2
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: cog
+        start_bit: 16
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.0001                 # rad
+      - id: sog
+        start_bit: 32
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 m/s
+
+  - pgn: 129029
+    name: "GNSS Position Data"
+    protocol: nmea2000
+    fast_packet: true
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: days_since_1970
+        start_bit: 8
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: seconds_since_midnight
+        start_bit: 24
+        bit_len: 32
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.0001                 # s
+      - id: latitude
+        start_bit: 56
+        bit_len: 64
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 1.7453292519943295e-18 # 1e-16 deg -> rad
+      - id: longitude
+        start_bit: 120
+        bit_len: 64
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 1.7453292519943295e-18 # 1e-16 deg -> rad
+      - id: altitude
+        start_bit: 184
+        bit_len: 64
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 1.0e-6                 # m
+      - id: gnss_type
+        start_bit: 248
+        bit_len: 4
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: method
+        start_bit: 252
+        bit_len: 4
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: satellites
+        start_bit: 264
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+
+  - pgn: 130310
+    name: "Environmental Parameters (130310)"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: water_temp
+        start_bit: 8
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+      - id: outside_air_temp
+        start_bit: 24
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+      - id: atmospheric_pressure
+        start_bit: 40
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 100.0                  # 100 Pa
+
+  - pgn: 130311
+    name: "Environmental Parameters (130311)"
+    protocol: nmea2000
+    fast_packet: false
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: temp_source
+        start_bit: 8
+        bit_len: 6
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: humidity_source
+        start_bit: 14
+        bit_len: 2
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: temperature
+        start_bit: 16
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+      - id: humidity
+        start_bit: 32
+        bit_len: 16
+        encoding: signed
+        sentinel: j1939_signed
+        scale_to_si: 4.0e-5                 # 0.004 % -> ratio
+      - id: atmospheric_pressure
+        start_bit: 48
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 100.0                  # 100 Pa
+
+  - pgn: 130312
+    name: "Temperature"
+    protocol: nmea2000
+    fast_packet: false
+    instance_field: instance
+    fields:
+      - id: sid
+        start_bit: 0
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: instance
+        start_bit: 8
+        bit_len: 8
+        encoding: unsigned
+        sentinel: j1939_unsigned
+      - id: source
+        start_bit: 16
+        bit_len: 8
+        encoding: enum
+        sentinel: j1939_unsigned
+      - id: actual_temp
+        start_bit: 24
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K
+      - id: set_temp
+        start_bit: 40
+        bit_len: 16
+        encoding: unsigned
+        sentinel: j1939_unsigned
+        scale_to_si: 0.01                   # 0.01 K

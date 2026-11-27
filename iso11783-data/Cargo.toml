@@ -13,6 +13,13 @@ pgn = []
 isobus_params = []
 task_controller_ddi = []
 name = []
+decode = ["dep:units", "dep:heapless"]
+serde = ["dep:serde", "units?/serde"]
+
+[dependencies]
+units = { path = "../../units", optional = true }
+heapless = { version = "0.8", optional = true }
+serde = { version = "1", default-features = false, features = ["derive"], optional = true }
 
 [workspace]
 members = ["generator"]

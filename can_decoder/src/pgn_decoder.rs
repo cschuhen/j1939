@@ -287,6 +287,10 @@ pub struct J1939Decoder {
     complex_decoders: HashMap<u32, Box<dyn ComplexDecoder>>,
     /// Output detail level controlling whether individual TP packets are decoded separately from assembled messages.
     detail_level: DetailLevel,
+    /// Zero-alloc NMEA2000 Fast-Packet reassembler.
+    fast_packet: j1939_async::transport::FastPacketReassembler<16>,
+    /// Default presentation profile (Metric AU) for decoded physical SI signals.
+    unit_profile: units::UnitProfile,
 }
 
 impl J1939Decoder {
@@ -345,6 +349,8 @@ impl J1939Decoder {
             device_manager,
             complex_decoders: HashMap::new(),
             detail_level,
+            fast_packet: j1939_async::transport::FastPacketReassembler::new(timeout_ms),
+            unit_profile: units::UnitProfile::metric_au(),
         };
 
         if proprietary_handlers.is_empty() {
@@ -402,6 +408,8 @@ impl J1939Decoder {
             device_manager,
             complex_decoders: HashMap::new(),
             detail_level,
+            fast_packet: j1939_async::transport::FastPacketReassembler::new(timeout_ms),
+            unit_profile: units::UnitProfile::metric_au(),
         };
 
         decoder.register_complex_decoder(PROCESS_DATA_PGN, Box::new(TaskControllerDecoder::new()));
@@ -475,6 +483,17 @@ impl J1939Decoder {
             };
         }
 
+        if let Some(pgn_spec) = iso11783_data::decode::pgn_spec(pgn_key) {
+            if let Some(readings) = iso11783_data::decode::decode_pgn(pgn_key, &msg.data) {
+                return DecodedInfo {
+                    title: pgn_spec.name.to_string(),
+                    topic_id: topic_id_from_pgn(pgn_key),
+                    outputs: Self::readings_to_decoded_fields(&readings, &self.unit_profile),
+                    updates: vec![],
+                };
+            }
+        }
+
         let pgn_title: String = {
             let title = iso11783_data::strings::pgn::lookup(pgn_key);
             match title {
@@ -497,6 +516,87 @@ impl J1939Decoder {
     fn make_title_from_pgn(_pgn: u32) -> String {
         //format!("PGN 0x{:X}", pgn)
         "".to_string()
+    }
+
+    fn readings_to_decoded_fields(
+        readings: &[iso11783_data::decode::SignalReading],
+        unit_profile: &units::UnitProfile,
+    ) -> Vec<DecodedField> {
+        use iso11783_data::decode::{signal_descriptor, SignalValue};
+        let mut fields = Vec::with_capacity(readings.len());
+        for r in readings {
+            let desc = signal_descriptor(r.signal);
+            let field = match r.value {
+                SignalValue::F64(si) => {
+                    if let Some(fmt) = iso11783_data::decode::format_reading(r, unit_profile) {
+                        let unit_str = fmt.unit_text.as_str();
+                        DecodedField::Value {
+                            title: desc.label.to_string(),
+                            value: Numeric::Float(fmt.value),
+                            unit: (!unit_str.is_empty()).then(|| unit_str.to_string()),
+                            decimal_places: Some(fmt.decimals),
+                        }
+                    } else {
+                        DecodedField::Value {
+                            title: desc.label.to_string(),
+                            value: Numeric::Float(si),
+                            unit: None,
+                            decimal_places: Some(desc.default_decimals),
+                        }
+                    }
+                }
+                SignalValue::I32(v) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Int(v as i64),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::U32(v) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Int(v as i64),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::U64(v) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Hex(v),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::Bool(b) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Bool(b),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::Enum(e) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Int(e as i64),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::Bitflags(bits) => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Hex(bits as u64),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::NotAvailable => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Flag(crate::types::FlagValue::Unavailable),
+                    unit: None,
+                    decimal_places: None,
+                },
+                SignalValue::Error => DecodedField::Value {
+                    title: desc.label.to_string(),
+                    value: Numeric::Flag(crate::types::FlagValue::Error),
+                    unit: None,
+                    decimal_places: None,
+                },
+            };
+            fields.push(field);
+        }
+        fields
     }
 
     /// Decode an assembled message with device name enrichment from DeviceManager.
@@ -705,6 +805,39 @@ impl J1939Decoder {
                     dm.lock().unwrap().set_name_u64(src_addr, name_u64);
                 }
             }
+        }
+
+        // NMEA2000 Fast-Packet - feed to no_std FastPacketReassembler
+        if j1939_async::transport::is_fast_packet_pgn(pgn) {
+            if let Some(ext_id) = embedded_can::ExtendedId::new(frame.can_id) {
+                if let Some(fp_msg) =
+                    self.fast_packet
+                        .process_frame(ext_id, &frame.data, frame.timestamp / 1000)
+                {
+                    let assembled = AssembledMessage::with_pgn(
+                        frame.can_id,
+                        fp_msg.pgn,
+                        fp_msg.data.to_vec(),
+                        frame.timestamp,
+                    );
+                    let decoded = self.decode_assembled_with_context(&assembled);
+                    return DecodedMessage::create(assembled, decoded);
+                }
+            }
+            return DecodedMessage {
+                assembled_message: AssembledMessage {
+                    id: 0,
+                    pgn: 0,
+                    data: Vec::new(),
+                    timestamp: 0,
+                    source_name: None,
+                    dest_name: None,
+                },
+                title: String::new(),
+                topic_id: null_topic_id(),
+                outputs: Vec::new(),
+                updates: Vec::new(),
+            };
         }
 
         // Multi-frame TP - feed to reassembler
@@ -2208,5 +2341,61 @@ pgns:
 
         decoder_both.set_detail_level(DetailLevel::Raw);
         assert_eq!(*decoder_both.detail_level(), DetailLevel::Raw);
+    }
+
+    #[test]
+    fn test_nmea2000_single_frame_and_fast_packet_decoding() {
+        let mut decoder = J1939Decoder::new(false, 5000, false);
+
+        // 1) Single-frame PGN 127488 (Engine Rapid Update): 2400 rpm (raw 9600), 1200 hPa boost, 25% trim
+        let id_127488 = j1939_async::can::new_id(127488, 0x05, 0xFF, 2).unwrap().as_raw();
+        let rpm_raw = 9600u16.to_le_bytes();
+        let boost_raw = 1200u16.to_le_bytes();
+        let msg_488 = decoder.decode_raw_frame(make_frame(
+            id_127488,
+            &[0, rpm_raw[0], rpm_raw[1], boost_raw[0], boost_raw[1], 25, 0xFF, 0xFF],
+        ));
+        assert_eq!(msg_488.title, "Engine Parameters, Rapid Update");
+        assert!(msg_488.outputs.iter().any(|f| matches!(
+            f,
+            DecodedField::Value { title, value: Numeric::Float(v), unit: Some(u), .. }
+            if title == "Engine RPM" && (*v - 2400.0).abs() < 1e-6 && u == "rpm"
+        )));
+
+        // 2) Fast-Packet PGN 127489 (Engine Dynamic, 26 bytes -> 4 CAN frames)
+        let mut payload_489 = [0xFFu8; 26];
+        payload_489[0] = 0; // instance 0
+        payload_489[1..3].copy_from_slice(&3500u16.to_le_bytes()); // 350 kPa oil pressure
+        payload_489[5..7].copy_from_slice(&34815u16.to_le_bytes()); // 75.0 °C coolant temp
+        payload_489[7..9].copy_from_slice(&1425i16.to_le_bytes()); // 14.25 V alt voltage
+        payload_489[9..11].copy_from_slice(&185i16.to_le_bytes()); // 18.5 L/h fuel rate
+
+        let mut fp_frames = Vec::new();
+        j1939_async::transport::encode_fast_packet(127489, 0x05, 2, 1, &payload_489, |f| {
+            fp_frames.push(RawFrame {
+                timestamp: 1_000_000,
+                can_id: f.id().as_raw(),
+                data: f.data().to_vec(),
+            });
+        })
+        .unwrap();
+        assert_eq!(fp_frames.len(), 4);
+
+        for f in &fp_frames[..3] {
+            let pending = decoder.decode_raw_frame(f.clone());
+            assert!(pending.outputs.is_empty(), "incomplete fast-packet should stay pending");
+        }
+        let complete = decoder.decode_raw_frame(fp_frames[3].clone());
+        assert_eq!(complete.title, "Engine Parameters, Dynamic");
+        assert!(complete.outputs.iter().any(|f| matches!(
+            f,
+            DecodedField::Value { title, value: Numeric::Float(v), unit: Some(u), .. }
+            if title == "Coolant" && (*v - 75.0).abs() < 1e-3 && u == "°C"
+        )));
+        assert!(complete.outputs.iter().any(|f| matches!(
+            f,
+            DecodedField::Value { title, value: Numeric::Float(v), unit: Some(u), .. }
+            if title == "Fuel Flow" && (*v - 18.5).abs() < 1e-3 && u == "L/h"
+        )));
     }
 }

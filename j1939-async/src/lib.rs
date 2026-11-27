@@ -13,6 +13,7 @@ pub mod pgn;
 pub mod process_data;
 pub mod stack;
 pub mod string_utils;
+pub mod transport;
 
 #[cfg_attr(feature = "embassy", path = "os/embassy.rs")]
 mod os;

@@ -1,0 +1,56 @@
+ddis:
+  - ddi: 0xE000
+    key: canot_total_charge
+    name: "Total Charge"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 0.0036       # 1 uAh = 3.6e-3 Coulombs (A*s)
+    offset_to_si: 0.0
+
+  - ddi: 0xE001
+    key: canot_current
+    name: "Current"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-6       # uA -> A
+    offset_to_si: 0.0
+
+  - ddi: 0xE002
+    key: canot_voltage
+    name: "Voltage"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-6       # uV -> V
+    offset_to_si: 0.0
+
+  - ddi: 0xE003
+    key: canot_shunt_resistance
+    name: "Shunt Resistance"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-6       # uOhm -> Ohm
+    offset_to_si: 0.0
+
+  - ddi: 0xE010
+    key: canot_temperature
+    name: "Temperature"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-6       # micro-degrees C -> K
+    offset_to_si: 273.15
+
+  - ddi: 0xE011
+    key: canot_humidity
+    name: "Humidity"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-6       # ppm -> ratio
+    offset_to_si: 0.0
+
+  - ddi: 0xE012
+    key: canot_pressure
+    name: "Pressure"
+    encoding: signed
+    sentinel: none
+    scale_to_si: 1.0e-3       # mPa -> Pa
+    offset_to_si: 0.0
